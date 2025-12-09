@@ -1,31 +1,20 @@
 package com.example.popupbugsample
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.FragmentContainerView
 import com.example.popupbugsample.ui.theme.PopUpBugSampleTheme
-import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
-    @OptIn(ExperimentalMaterial3Api::class)
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -36,45 +25,26 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.BottomCenter
                     ) {
-                        val tooltipState = rememberTooltipState(
-                            initialIsVisible = true
-                        )
-
-                        TooltipBox(
-                            positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-                            tooltip = {
-                                RichTooltip {
-                                    Text("Tooltip Content")
+                        AndroidView(
+                            factory = { context ->
+                                FragmentContainerView(context).apply {
+                                    id = android.view.View.generateViewId()
                                 }
                             },
-                            state = tooltipState,
-                            onDismissRequest =  {},
-                            enableUserInput = false,
-                            focusable = false,
-                        ) {
-                            Text("This is the anchor")
-                        }
+                            update = { view ->
+                                val fragment = supportFragmentManager.findFragmentById(view.id)
+                                if (fragment == null) {
+                                    supportFragmentManager.beginTransaction()
+                                        .replace(view.id, TooltipFragment())
+                                        .commitNow()
+                                }
+                            }
+                        )
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    PopUpBugSampleTheme {
-        Greeting("Android")
     }
 }
